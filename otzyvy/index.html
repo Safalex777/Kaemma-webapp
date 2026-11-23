@@ -270,6 +270,15 @@ if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#F6F1E8');tg.setBackgroundC
 function hap(t){try{if(!tg||!tg.HapticFeedback)return;if(t==='sel')tg.HapticFeedback.selectionChanged();else tg.HapticFeedback.impactOccurred('light')}catch(e){}}
 function openTg(u){if(inTg&&tg.openTelegramLink)tg.openTelegramLink(u);else window.open(u,'_blank')}
 function openUrl(u){if(inTg&&tg.openLink)tg.openLink(u);else window.open(u,'_blank')}
+// 23.11: в utm_content сайта идёт только номер подписчицы BotHelp: по нему GetCourse после оплаты сообщает боту о покупке (метка купила_тт, шаг 7.0).
+// Раньше там стояло pay/more, и бот не узнавал о покупке. Номер и окно цены берём из «Миров Рая» (тот же сайт и то же хранилище Telegram), кнопка уходит в utm_term.
+// Номера нет: оплата через предложение в боте, как в «Мирах Рая» (OFFER там же).
+var OFFER='https://t.me/KaemmaBot?start=dl-1792356930396',MR={},MRK=['cuid36','tt_bot'];
+MRK.forEach(function(k){try{var v=localStorage.getItem('mr_'+k);if(v)MR[k]=v}catch(e){}});
+try{if(inTg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9'))tg.CloudStorage.getItems(MRK,function(err,res){if(!err&&res)MRK.forEach(function(k){if(res[k])MR[k]=res[k]})})}catch(e){}
+// день окна бота для сайта, та же формула, что в «Мирах Рая» (ttParam): d0..d4, dx - окно закрыто
+function ttParam(){var e=+MR.tt_bot,n=Date.now();if(!e)return '';if(e<=n)return '&tt=dx';var k=Math.round((Date.parse(new Date(e+108e5).toISOString().slice(0,10))-Date.parse(new Date(n+108e5).toISOString().slice(0,10)))/864e5);return '&tt=d'+Math.max(0,Math.min(4,4-k))}
+function siteUrl(term,hash){var c=MR.cuid36||'';return TAINSTVA+'&utm_term='+term+(c?'&utm_content='+encodeURIComponent(c):'')+ttParam()+(hash||'')}
 function $(id){return document.getElementById(id)}
 function I(n){return '<svg class="i"><use href="#p-'+n+'"/></svg>'}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -298,8 +307,8 @@ function bridge(){
  el.innerHTML='<video src="../bot/v/home-v.mp4" poster="../bot/v/home-v.jpg" muted loop playsinline autoplay preload="none"></video>'+
   '<div class="in"><div class="k">Три Таинства · в записи</div><h2>Три двери из мира иллюзий в Миры Рая</h2><p>Три двери, через которые когда-то провели меня.</p>'+
   '<div class="bt"><button class="cta gold" data-pay>'+I('sparkle')+'Войти в Три Таинства</button><button class="cta ghost dglass" data-more>Подробнее</button></div></div>';
- el.querySelector('[data-pay]').onclick=function(){hap();openUrl(TAINSTVA+'&utm_content=pay#s10')};
- el.querySelector('[data-more]').onclick=function(){hap();openUrl(TAINSTVA+'&utm_content=more')};
+ el.querySelector('[data-pay]').onclick=function(){hap();if(!MR.cuid36){openTg(OFFER);return}openUrl(siteUrl('pay','#s10'))};
+ el.querySelector('[data-more]').onclick=function(){hap();openUrl(siteUrl('more'))};
  return el;
 }
 

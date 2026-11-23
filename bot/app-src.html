@@ -869,7 +869,13 @@ function setMain(){
 function show(t){if(!$(t))return;cur=t;document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id===t)});document.querySelectorAll('.tb').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});window.scrollTo(0,0);if(!document.body.classList.contains('sheet-open'))back(t==='home'?null:function(){show('home')});if(t==='home')renderHome();if(t==='lib'){renderTopics();renderList()}if(t==='tainstva')renderTainstva();if(t==='me')renderMe();setMain()}
 var OFFER='https://t.me/KaemmaBot?start=dl-1792356930396';
 /* без номера подписчицы (открыто кнопкой «Миры Рая») оплата идёт через предложение в боте: так бот и приложение узнают о покупке */
-function pay(){hap('ok');var c=cuid||ST.cuid36||'';if(!c){toast('Открываю оплату в боте, там доступ придёт сразу');setTimeout(function(){openTg(OFFER)},700);return}mb('',null);location.href=payUrl(c)}
+/* 23.11: сайт оплаты открываем в браузере (tg.openLink), а не в окне приложения: внутри приложения картой не прошла ни одна из 7 оплат.
+   Приложение и кнопка оплаты остаются (можно нажать ещё раз). Вернулась из браузера: одна подсказка, что доступ придёт в бот */
+var payAt=0;
+function pay(){hap('ok');var c=cuid||ST.cuid36||'';if(!c){toast('Открываю оплату в боте, там доступ придёт сразу');setTimeout(function(){openTg(OFFER)},700);return}payAt=Date.now();toast('Открываю оплату в браузере. После оплаты доступ придёт в бот');openUrl(payUrl(c))}
+function payBack(){var t=Date.now()-payAt;if(!payAt||t<4000)return;payAt=0;if(t<3*36e5)toast('Если оплата прошла, доступ придёт в бот 🤍')}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)payBack()});
+try{if(tg&&tg.onEvent)tg.onEvent('activated',payBack)}catch(e){}
 setInterval(function(){var l=left(),t=leftTxt(l);if(l>0)[['tmr','Цена держится ещё '+t],['stt',t],['tpt','ещё '+t]].forEach(function(p){var e=$(p[0]);if(e)e.textContent=p[1]});var x=$('ltx');if(x)x.textContent=liveTxt(nextLive())},1000);
 
 /* ---------- шторки ---------- */
