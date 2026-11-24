@@ -241,6 +241,7 @@ img,video{display:block}
 <div class="pop" id="pop"><div class="ov" data-close></div><div class="sh"><div class="grab"></div><div id="popbody"></div></div></div>
 <div class="viewer" id="viewer"><button class="x" id="vx"><svg class="i"><use href="#p-caret-right"/></svg>Назад</button><img id="vimg" alt=""><div class="n" id="vn"></div></div>
 
+<script src="../bot/cena.js"></script>
 <script>
 // Ссылка «оставить отзыв»: личный чат Саши с готовым первым сообщением (прислал Саша 26.10.2026)
 var LEAVE_URL='https://t.me/m/8sqqjBtoMmFi';
@@ -277,7 +278,8 @@ var OFFER='https://t.me/KaemmaBot?start=dl-1792356930396',MR={},MRK=['cuid36','t
 MRK.forEach(function(k){try{var v=localStorage.getItem('mr_'+k);if(v)MR[k]=v}catch(e){}});
 try{if(inTg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9'))tg.CloudStorage.getItems(MRK,function(err,res){if(!err&&res)MRK.forEach(function(k){if(res[k])MR[k]=res[k]})})}catch(e){}
 // день окна бота для сайта, та же формула, что в «Мирах Рая» (ttParam): d0..d4, dx - окно закрыто
-function ttParam(){var e=+MR.tt_bot,n=Date.now();if(!e)return '';if(e<=n)return '&tt=dx';var k=Math.round((Date.parse(new Date(e+108e5).toISOString().slice(0,10))-Date.parse(new Date(n+108e5).toISOString().slice(0,10)))/864e5);return '&tt=d'+Math.max(0,Math.min(4,4-k))}
+// цена без срока (bot/cena.js): вместо окна бота уходит ev=1212, сайт держит 3 000 ₽
+function ttParam(){if((window.KCENA||'prosto')!=='72chasa')return '&ev=1212';var e=+MR.tt_bot,n=Date.now();if(!e)return '';if(e<=n)return '&tt=dx';var k=Math.round((Date.parse(new Date(e+108e5).toISOString().slice(0,10))-Date.parse(new Date(n+108e5).toISOString().slice(0,10)))/864e5);return '&tt=d'+Math.max(0,Math.min(4,4-k))}
 function siteUrl(term,hash){var c=MR.cuid36||'';return TAINSTVA+'&utm_term='+term+(c?'&utm_content='+encodeURIComponent(c):'')+ttParam()+(hash||'')}
 function $(id){return document.getElementById(id)}
 function I(n){return '<svg class="i"><use href="#p-'+n+'"/></svg>'}
