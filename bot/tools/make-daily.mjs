@@ -1,4 +1,5 @@
 // Собирает bot/daily.json: на каждый день слова Каэммы и практику дня из библиотеки приложения.
+// Дни 25.11.2026-10.01.2027 поставлены руками по датам: запускать с 2027-01-11.
 // Запуск: node bot/tools/make-daily.mjs [первый день ГГГГ-ММ-ДД] [сколько дней]
 // Тема дня по дню недели, видео внутри темы берётся то, что реже всего было практикой дня.
 import fs from 'fs';
@@ -26,7 +27,10 @@ const n = +process.argv[3] || 30;
 const BYDAY = ['calm', 'utro', 'love', 'money', 'telo', 'calm', 'init'];
 const used = {};
 Object.values(old.days).forEach(d => { used[d.p] = (used[d.p] || 0) + 1; });
-const left = words.slice();
+// фразы, которые уже стояли словом дня, второй раз не берём; фразы кончились - скрипт скажет, сколько дописать
+const was = new Set(Object.values(old.days).map(d => d.w));
+const left = words.filter(x => !was.has(x.w));
+if (left.length < n) { console.log('Новых фраз ' + left.length + ', а дней ' + n + ': допиши в tools/daily-words.txt'); process.exit(1); }
 const days = {};
 for (let i = 0; i < n; i++) {
   const d = new Date(Date.parse(start + 'T00:00:00Z') + i * 864e5);
@@ -39,5 +43,5 @@ for (let i = 0; i < n; i++) {
   days[d.toISOString().slice(0, 10)] = { t, w: w ? w.w : '', p };
 }
 const all = { ...old.days, ...days };
-fs.writeFileSync(out, JSON.stringify({ words: words.map(x => x.w), days: all }, null, 1) + '\n');
+fs.writeFileSync(out, JSON.stringify({ words: Object.values(all).slice(-60).map(d => d.w), days: all }, null, 1) + '\n');
 console.log('daily.json: ' + Object.keys(days)[0] + ' … ' + Object.keys(days).pop() + ', дней ' + n);
