@@ -440,6 +440,31 @@ body.sheet-open .tabbar{transform:translate(-50%,160%)}
 body.sheet-open .fb{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .toast{position:fixed;left:50%;top:calc(20px + var(--safe));transform:translate(-50%,-160%);z-index:90;padding:12px 18px;border-radius:16px;font:500 15px var(--sans);transition:.45s var(--ease);max-width:90%;text-align:center;opacity:0}
 .toast.on{transform:translate(-50%,0);opacity:1}
+/* 26.11, контроль показа: крупный шрифт, кнопки от 44, контраст, подарок виден на первом экране */
+:root{--muted:#666A64}
+.tb{color:#6F736C}
+.h2 a{color:var(--gold-d);padding:12px 0;margin:-12px 0}
+.pop .k,.dr .k{color:var(--gold-d)}
+.pop .k,.dr .k,.step .k,.thero .k,.price .k,.giftc .gk,.pm .lb,.pr3 small{font-size:13px}
+.dr .k{font-size:12.5px;letter-spacing:.04em}
+.ps,.cal span,.ev .day span,.soon,.lk{font-size:12.5px}
+.nd .new{font-size:12px}
+.hero{height:auto;min-height:500px;padding-bottom:142px}
+.hero video{height:calc(100% - 2px)}
+.hero .gr{position:relative;left:auto;right:auto;top:auto;margin:0 20px;padding-top:calc(76px + var(--safe))}
+.hero .kc.light{background:rgba(10,30,32,.46);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.step{height:auto;min-height:400px;display:flex;flex-direction:column;justify-content:flex-end}
+.step .bd{position:relative;left:auto;right:auto;bottom:auto;padding:120px 18px 18px}
+@media (max-height:820px){.step{min-height:300px}.step .bd{padding-top:90px}}
+@media (max-height:700px){.hero{min-height:430px}.hero .gr{padding-top:calc(62px + var(--safe))}.hero .gr h1{font-size:34px;margin-top:4px}.hq{font-size:18px;margin-top:10px}.hero .kc{padding:6px 14px 6px 6px}.hero .kc .kv{width:48px;height:48px}#hk{margin-top:10px!important}.step{min-height:230px}.step .bd{padding-top:34px}}
+.giftc{height:auto;min-height:150px;padding:18px 84px 18px 18px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.giftc .gk,.giftc .gt,.giftc .gs{position:relative;left:auto;top:auto}
+.seg button{height:auto;min-height:44px;padding:4px 2px;line-height:1.15}
+.backbtn,.x,.subsbtn{height:44px;border-radius:22px}
+.tp{height:44px;border-radius:22px}
+.hl{min-height:44px}
+.me{width:44px;height:44px}
+#intro .in{max-height:100%;overflow-y:auto;padding-top:calc(16px + var(--safe))}
 </style>
 </head>
 <body>
@@ -854,15 +879,15 @@ var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es
 function observeDoors(){if(io)document.querySelectorAll('.dr video').forEach(function(v){io.observe(v)})}
 
 /* кружок: открыть крупно со звуком */
-function openKrug(k){var v=$('kvid');v.src=KRUG[k];v.poster='v/krug/'+k+'.jpg';$('kmod').classList.add('on');v.currentTime=0;v.play().catch(function(){});var J2=J('krugs');if(J2.indexOf(k)<0){J2.push(k);save('krugs',JSON.stringify(J2))}if(!document.body.classList.contains('sheet-open'))back(closeKrug)}
-function closeKrug(){var v=$('kvid');v.pause();$('kmod').classList.remove('on');if(!document.body.classList.contains('sheet-open'))back(cur==='home'?null:function(){show('home')})}
+function openKrug(k){var v=$('kvid');v.src=KRUG[k];v.poster='v/krug/'+k+'.jpg';$('kmod').classList.add('on');v.currentTime=0;v.play().catch(function(){});var J2=J('krugs');if(J2.indexOf(k)<0){J2.push(k);save('krugs',JSON.stringify(J2))}if(!document.body.classList.contains('sheet-open')||$('pop').classList.contains('on'))back(closeKrug)}
+function closeKrug(){var v=$('kvid');v.pause();$('kmod').classList.remove('on');if($('pop').classList.contains('on'))back(closePop);else if(!document.body.classList.contains('sheet-open'))back(cur==='home'?null:function(){show('home')})}
 $('kvid').addEventListener('timeupdate',function(){var v=this;if(v.duration)$('kring').style.strokeDashoffset=302*(1-v.currentTime/v.duration)});
 $('kvid').addEventListener('ended',closeKrug);
 $('kvid').addEventListener('click',function(){if(this.paused)this.play();else this.pause()});
 
 /* окно покупки для закрытой двери */
-function openPop(i){offerSeen();var d=DOORS[i],l=left();$('popc').innerHTML='<div class="im"><img src="'+d.p+'" alt=""><u>'+I('lock-simple')+'</u></div><div class="k">'+d.k+'</div><h3>'+d.h+'</h3><p>'+d.t+'</p><p style="margin-top:8px">Эта дверь откроется в Трёх Таинствах вместе с Инициацией.</p>'+(i===1?krug('k03','Эта дверь ждёт тебя внутри трёх','Послушай Каэмму','card2" style="margin:12px 0 0'):'')+'<div class="pr"><b>'+rub()+'</b>'+(l>0?'<span>· цена держится ещё '+leftTxt(l).replace(/:\d\d$/,'')+'</span>':'')+'</div><button class="cta gold" data-act="buy">'+I('sparkle')+'Войти в Три Таинства</button><button class="ghost" data-act="popmore">Что за дверями</button>';$('pop').classList.add('on');hap()}
-function closePop(){$('pop').classList.remove('on')}
+function openPop(i){offerSeen();var d=DOORS[i],l=left();$('popc').innerHTML='<div class="im"><img src="'+d.p+'" alt=""><u>'+I('lock-simple')+'</u></div><div class="k">'+d.k+'</div><h3>'+d.h+'</h3><p>'+d.t+'</p><p style="margin-top:8px">Эта дверь откроется в Трёх Таинствах вместе с Инициацией.</p>'+(i===1?krug('k03','Эта дверь ждёт тебя внутри трёх','Послушай Каэмму','card2" style="margin:12px 0 0'):'')+'<div class="pr"><b>'+rub()+'</b>'+(l>0?'<span>· цена держится ещё '+leftTxt(l).replace(/:\d\d$/,'')+'</span>':'')+'</div><button class="cta gold" data-act="buy">'+I('sparkle')+'Войти в Три Таинства</button><button class="ghost" data-act="popmore">Что за дверями</button>';$('pop').classList.add('on');back(closePop);hap()}
+function closePop(){$('pop').classList.remove('on');back(document.body.classList.contains('sheet-open')?closeSheet:cur==='home'?null:function(){show('home')})}
 function renderHalls(){$('k04').innerHTML=krug('k04','С возвращением, родная','Послушай, что я хочу тебе сказать','light');var h=ST.hall;$('halls').innerHTML=HALLS.map(function(x,i){return '<button class="hl'+(h==String(i)?' on':'')+'" data-hall="'+i+'">'+x[0]+'</button>'}).join('');var a=$('hans');if(h!=null&&HALLS[+h]){a.innerHTML=esc(HALLS[+h][1])+'<small>Каэмма</small>'+(+h===5?'<div style="margin-top:12px">'+krug('k02','Тело сначала оттаивает','Каэмма о том, что будет дальше','light')+'</div>':'');a.classList.add('on')}else a.classList.remove('on')}
 
 /* ---------- КАБИНЕТ ---------- */
